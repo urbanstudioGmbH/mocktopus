@@ -28,7 +28,7 @@ dev = [
   "pytest>=9.0.3,<10",
   "pytest-asyncio>=1.2,<2",
   "ruff>=0.8,<1",
-  "types-PyYAML>=6.0,<7",
+  "types-PyYAML>=6.0.12.20260724,<7",
 ]
 
 [project.scripts]
