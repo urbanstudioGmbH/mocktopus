@@ -7,7 +7,7 @@ Mocktopus is a standalone, OpenAI-compatible mock LLM service for integration te
 It is designed to be small enough to run beside a test suite and expressive enough to exercise the awkward edges of an LLM integration.
 
 > [!NOTE]
-> Mocktopus is under active development. The interface below describes the intended public contract; expect small changes before the first stable release.
+> Mocktopus 1.0 provides a stable initial public contract. Compatibility-breaking changes follow semantic versioning.
 
 ## Features
 
@@ -25,7 +25,9 @@ It is designed to be small enough to run beside a test suite and expressive enou
 
 ## Quick start
 
-Mocktopus listens on port `8000` by default. The API key may be any non-empty string; it is accepted for compatibility and is never sent anywhere.
+Mocktopus listens on port `8000` by default and does not require authentication. SDKs that insist
+on an API key may use any non-empty placeholder. When bearer authentication is configured, clients
+must instead send the exact configured token.
 
 ### Docker
 
@@ -48,13 +50,13 @@ API key:  mocktopus
 Run Mocktopus in an isolated environment without installing it into your project:
 
 ```bash
-uvx mocktopus
+uvx mocktopus serve
 ```
 
-To load scripted scenarios from a directory:
+To load scripted scenarios from YAML:
 
 ```bash
-uvx mocktopus --fixtures ./fixtures
+uvx mocktopus serve --config ./mocktopus.yaml
 ```
 
 ### Python
@@ -63,13 +65,13 @@ Install and start the service:
 
 ```bash
 python -m pip install mocktopus
-python -m mocktopus
+python -m mocktopus serve
 ```
 
 Or launch it through its console command:
 
 ```bash
-mocktopus --host 0.0.0.0 --port 8000
+mocktopus serve --host 0.0.0.0 --port 8000
 ```
 
 ## Try it with curl
@@ -144,52 +146,56 @@ The `model` field doubles as a compact scenario selector. This lets most test su
 | Model | Behavior | Good for |
 | --- | --- | --- |
 | `mocktopus/eliza` | Reflective, ELIZA-style conversation | UI demos and conversational smoke tests |
+| `mocktopus/eliza-german` | Reflective conversation in German | German-language smoke tests |
+| `mocktopus/eliza-french` | Reflective conversation in French | French-language smoke tests |
 | `mocktopus/echo` | Echoes the latest user input | Request plumbing and escaping checks |
-| `mocktopus/fixture/<name>` | Replays a named scripted fixture | Deterministic integration and regression tests |
-| `mocktopus/tool/<name>` | Returns a tool call for the named tool | Tool-routing and argument-handling tests |
-| `mocktopus/slow/<milliseconds>` | Delays a normal response | Loading states, deadlines, and cancellation |
-| `mocktopus/fault/<scenario>` | Triggers a named failure | Retry, fallback, and error-message tests |
+| `mocktopus/fixed` | Returns one fixed response | Basic smoke tests |
+| `mocktopus/json` | Returns deterministic JSON content | JSON response handling |
+| `mocktopus/tool-call` | Returns a deterministic call to a supplied function | Tool routing and argument handling |
+| `mocktopus/eliza-slow` | Delayed English ELIZA response | Loading states, deadlines, and cancellation |
+| `mocktopus/eliza-slow-german` | Delayed German ELIZA response | Localized streaming and loading states |
+| `mocktopus/eliza-slow-french` | Delayed French ELIZA response | Localized streaming and loading states |
+| `mocktopus/error-<status>` | Triggers a named HTTP failure | Retry, fallback, and error-message tests |
+| `mocktopus/broken-stream` | Ends a stream without `[DONE]` | Interrupted-stream handling |
 
 Examples:
 
 ```text
-mocktopus/fixture/customer-refund
-mocktopus/tool/get_weather
-mocktopus/slow/1500
-mocktopus/fault/rate-limit
-mocktopus/fault/truncated-stream
+mocktopus/fixed
+mocktopus/tool-call
+mocktopus/eliza-slow
+mocktopus/error-429
 ```
 
 Named fixtures are preferable for committed test suites because they keep intent readable and behavior stable. Inline model selectors are convenient for one-off tests and local debugging.
 
 ### Scripted fixtures
 
-Point Mocktopus at a fixture directory and select a file by name:
+Define a scripted model in a YAML configuration file:
 
 ```text
-fixtures/
-└── customer-refund.yaml
+mocktopus.yaml
 ```
 
 ```yaml
-name: customer-refund
-steps:
-  - reply: "Hello! How can I help?"
-  - tool_call:
-      name: lookup_order
-      arguments:
-        order_id: "ORD-123"
-  - reply: "The refund has been queued."
+models:
+  mocktopus/customer-refund:
+    strategy: scripted
+    config:
+      steps:
+        - exact: "Refund order ORD-123"
+          reply: "The refund has been queued."
+      fallback: "No scripted response matched."
 ```
 
 ```json
 {
-  "model": "mocktopus/fixture/customer-refund",
+  "model": "mocktopus/customer-refund",
   "messages": [{"role": "user", "content": "Refund order ORD-123"}]
 }
 ```
 
-Fixtures may define exact replies, tool calls, finish reasons, delays, and failures. A scenario advances deterministically from the supplied conversation, so tests do not need to share mutable server state.
+Start it with `mocktopus serve --config ./mocktopus.yaml`. Scripts match request content without mutable server-side counters, so tests do not share conversation state. See the [scenario guide](docs/scenarios.md) for timing, fault, and strategy syntax.
 
 ## Configuration
 
@@ -197,23 +203,50 @@ Command-line flags take precedence over environment variables, which take preced
 
 | Environment variable | CLI flag | Default | Purpose |
 | --- | --- | --- | --- |
-| `MOCKTOPUS_HOST` | `--host` | `127.0.0.1` | Address to bind |
+| `MOCKTOPUS_HOST` | `--host` | `0.0.0.0` | Address to bind |
 | `MOCKTOPUS_PORT` | `--port` | `8000` | Port to listen on |
-| `MOCKTOPUS_FIXTURES` | `--fixtures` | — | Fixture directory |
-| `MOCKTOPUS_DEFAULT_MODEL` | `--default-model` | `mocktopus/eliza` | Behavior when no model is supplied |
-| `MOCKTOPUS_LATENCY_MS` | `--latency-ms` | `0` | Base response delay |
-| `MOCKTOPUS_JITTER_MS` | `--jitter-ms` | `0` | Seeded latency variation |
-| `MOCKTOPUS_FAULT_RATE` | `--fault-rate` | `0` | Probability from `0` to `1` of an injected fault |
-| `MOCKTOPUS_SEED` | `--seed` | `0` | Seed for reproducible jitter and probabilistic faults |
+| `MOCKTOPUS_DEFAULT_MODEL` | `--default-model` | `mocktopus/eliza` | Default configured scenario (requests still name a model) |
+| `MOCKTOPUS_DEFAULT_SEED` | `--seed` | `0` | Default seed for deterministic strategy choices |
+| `MOCKTOPUS_STRICTNESS` | `--strictness` | `lenient` | Unknown-field handling: `lenient`, `strict`, or `diagnostic` |
+| `MOCKTOPUS_CONFIG` | `--config` | — | YAML configuration file |
+| `MOCKTOPUS_BEARER_TOKEN` | `--bearer-token` | — | Require an exact bearer token for every `/v1` request |
+| `MOCKTOPUS_FIRST_TOKEN_DELAY_MS` | — | `0` | Delay before the first SSE event |
+| `MOCKTOPUS_INTER_CHUNK_DELAY_MS` | — | `0` | Delay between SSE events |
+| `MOCKTOPUS_REQUIRE_API_KEY` | `--require-api-key` | `false` | Enable bearer-token simulation |
+| `MOCKTOPUS_API_KEYS` | — | — | Comma-separated accepted test keys |
+| `MOCKTOPUS_MAX_REQUEST_BYTES` | — | `1048576` | Maximum request-body size |
 | `MOCKTOPUS_LOG_LEVEL` | `--log-level` | `info` | Application log level |
 
-For deterministic CI runs, prefer named fault scenarios over `MOCKTOPUS_FAULT_RATE`, and set an explicit seed whenever jitter or probabilistic faults are enabled.
+For deterministic CI runs, prefer named fault scenarios and set an explicit request seed when a strategy offers multiple deterministic variants.
 
 Run the following for the complete, version-specific option list:
 
 ```bash
-mocktopus --help
+mocktopus serve --help
 ```
+
+### Bearer authentication
+
+Provide a token when starting the server to require bearer authentication across the entire `/v1`
+API, independent of the selected model:
+
+```bash
+mocktopus serve --bearer-token octopus-secret
+```
+
+For containers and shared shells, prefer the environment variable so the token is not exposed in
+the process argument list:
+
+```bash
+docker run --rm -p 8000:8000 \
+  -e MOCKTOPUS_BEARER_TOKEN=octopus-secret \
+  mocktopus
+```
+
+Clients must then send `Authorization: Bearer octopus-secret`. `/health` and `/ready` remain
+unauthenticated so container orchestrators can probe the service.
+
+The same option can be placed in YAML as `server.bearer_token`.
 
 ## Using an OpenAI client
 
@@ -228,7 +261,7 @@ client = OpenAI(
 )
 
 response = client.chat.completions.create(
-    model="mocktopus/fixture/customer-refund",
+    model="mocktopus/customer-refund",
     messages=[{"role": "user", "content": "Refund order ORD-123"}],
 )
 
@@ -274,7 +307,7 @@ uv sync --all-extras --dev
 Start the development server:
 
 ```bash
-uv run mocktopus --reload
+uv run mocktopus serve --reload
 ```
 
 Run the test suite:
@@ -288,7 +321,7 @@ Run formatting, linting, and type checks:
 ```bash
 uv run ruff format --check .
 uv run ruff check .
-uv run pyright
+uv run mypy src
 ```
 
 Build the package and container image:
@@ -298,11 +331,18 @@ uv build
 docker build -t mocktopus .
 ```
 
+The full protocol classification is in the [compatibility matrix](docs/compatibility.md). See also
+the [scenario guide](docs/scenarios.md), [downstream testing guide](docs/testing.md),
+[architecture](docs/architecture.md), [security notes](docs/security.md), and
+[limitations](docs/limitations.md).
+
 If the checked-out repository defines additional commands, treat `pyproject.toml` and the continuous-integration workflow as the source of truth.
 
 ## Project status
 
-**Early development / experimental.** Mocktopus began as a small integration-testing exercise and is intentionally kept focused. The core API and scenario format may change until a stable release is published.
+**Stable 1.0 release.** The supported API and scenario behavior are documented in the compatibility
+matrix and follow semantic versioning. Mocktopus remains intentionally focused rather than growing
+into a general-purpose model simulator.
 
 Bug reports, compatibility examples, small fixtures, and focused pull requests are welcome. Please avoid expanding the project into a general-purpose model simulator; compactness and predictability are features.
 

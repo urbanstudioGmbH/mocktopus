@@ -1,0 +1,13 @@
+services:
+  mocktopus:
+    build: .
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready')"]
+      interval: 5s
+      timeout: 2s
+      retries: 10
+
+  # Configure another service with:
+  # OPENAI_BASE_URL=http://mocktopus:8000/v1
