@@ -4,7 +4,7 @@ from typer.testing import CliRunner
 
 from mocktopus.cli import app
 
-runner = CliRunner()
+runner = CliRunner(env={"TERM": "dumb"})
 
 
 def test_version_and_models_commands() -> None:
