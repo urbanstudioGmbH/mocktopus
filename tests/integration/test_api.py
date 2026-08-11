@@ -5,8 +5,8 @@ import json
 import httpx
 import pytest
 
-from mocktopus.app import create_app
-from mocktopus.config import Settings
+from cuttlefish.app import create_app
+from cuttlefish.config import Settings
 
 
 @pytest.mark.asyncio
@@ -19,25 +19,25 @@ async def test_health_readiness_and_model_discovery(client: httpx.AsyncClient) -
     assert body["object"] == "list"
     ids = {model["id"] for model in body["data"]}
     assert {
-        "mocktopus/eliza",
-        "mocktopus/eliza-german",
-        "mocktopus/eliza-french",
-        "mocktopus/eliza-slow",
-        "mocktopus/eliza-slow-german",
-        "mocktopus/eliza-slow-french",
-        "mocktopus/echo",
-        "mocktopus/tool-call",
+        "cuttlefish/eliza",
+        "cuttlefish/eliza-german",
+        "cuttlefish/eliza-french",
+        "cuttlefish/eliza-slow",
+        "cuttlefish/eliza-slow-german",
+        "cuttlefish/eliza-slow-french",
+        "cuttlefish/echo",
+        "cuttlefish/tool-call",
     } <= ids
-    model = await client.get("/v1/models/mocktopus/eliza")
-    assert model.json()["owned_by"] == "mocktopus"
+    model = await client.get("/v1/models/cuttlefish/eliza")
+    assert model.json()["owned_by"] == "cuttlefish"
 
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
     ("model", "message", "language_marker"),
     [
-        ("mocktopus/eliza-german", "Ich fühle mich nervös.", "fühlst du dich"),
-        ("mocktopus/eliza-french", "Je me sens nerveux.", "vous"),
+        ("cuttlefish/eliza-german", "Ich fühle mich nervös.", "dich"),
+        ("cuttlefish/eliza-french", "Je me sens nerveux.", "vous"),
     ],
 )
 async def test_localized_eliza_stream_matches_nonstream(
@@ -59,8 +59,8 @@ async def test_localized_eliza_stream_matches_nonstream(
 async def test_non_streaming_echo_protocol(client: httpx.AsyncClient, echo_request) -> None:
     response = await client.post("/v1/chat/completions", json=echo_request)
     assert response.status_code == 200
-    assert response.headers["x-mocktopus-model"] == "mocktopus/echo"
-    assert response.headers["x-mocktopus-request-id"].startswith("req_mock_")
+    assert response.headers["x-cuttlefish-model"] == "cuttlefish/echo"
+    assert response.headers["x-cuttlefish-request-id"].startswith("req_cuttlefish_")
     body = response.json()
     assert body["object"] == "chat.completion"
     assert body["choices"][0]["message"] == {
@@ -70,7 +70,7 @@ async def test_non_streaming_echo_protocol(client: httpx.AsyncClient, echo_reque
     }
     assert body["choices"][0]["finish_reason"] == "stop"
     assert body["usage"]["total_tokens"] > 0
-    assert body["system_fingerprint"] == "fp_mocktopus"
+    assert body["system_fingerprint"] == "fp_cuttlefish"
 
 
 def parse_sse(response: httpx.Response) -> list[str]:
@@ -103,7 +103,7 @@ async def test_stop_length_json_and_text_parts(client) -> None:
     stopped = await client.post(
         "/v1/chat/completions",
         json={
-            "model": "mocktopus/echo",
+            "model": "cuttlefish/echo",
             "messages": [{"role": "user", "content": "before STOP after"}],
             "stop": "STOP",
         },
@@ -112,7 +112,7 @@ async def test_stop_length_json_and_text_parts(client) -> None:
     length = await client.post(
         "/v1/chat/completions",
         json={
-            "model": "mocktopus/echo",
+            "model": "cuttlefish/echo",
             "messages": [{"role": "user", "content": "abcdefghijk"}],
             "max_completion_tokens": 2,
         },
@@ -122,7 +122,7 @@ async def test_stop_length_json_and_text_parts(client) -> None:
     json_response = await client.post(
         "/v1/chat/completions",
         json={
-            "model": "mocktopus/echo",
+            "model": "cuttlefish/echo",
             "messages": [{"role": "user", "content": [{"type": "text", "text": "hello"}]}],
             "response_format": {"type": "json_object"},
         },
@@ -133,7 +133,7 @@ async def test_stop_length_json_and_text_parts(client) -> None:
 
 
 TOOL_REQUEST = {
-    "model": "mocktopus/tool-call",
+    "model": "cuttlefish/tool-call",
     "messages": [{"role": "user", "content": "Weather?"}],
     "tools": [
         {
@@ -187,7 +187,7 @@ async def test_tool_call_nonstream_and_stream(client) -> None:
 async def test_builtin_faults(client, model: str, status: int) -> None:
     response = await client.post(
         "/v1/chat/completions",
-        json={"model": f"mocktopus/{model}", "messages": [{"role": "user", "content": "fail"}]},
+        json={"model": f"cuttlefish/{model}", "messages": [{"role": "user", "content": "fail"}]},
     )
     assert response.status_code == status
     assert set(response.json()) == {"error"}
@@ -199,7 +199,7 @@ async def test_broken_stream_is_interrupted(client) -> None:
     response = await client.post(
         "/v1/chat/completions",
         json={
-            "model": "mocktopus/broken-stream",
+            "model": "cuttlefish/broken-stream",
             "stream": True,
             "messages": [{"role": "user", "content": "break"}],
         },
@@ -226,7 +226,7 @@ async def test_all_public_errors_are_normalized(client) -> None:
     invalid_tool_choice = await client.post(
         "/v1/chat/completions",
         json={
-            "model": "mocktopus/tool-call",
+            "model": "cuttlefish/tool-call",
             "messages": [{"role": "user", "content": "x"}],
             "tool_choice": "sometimes",
         },
@@ -244,7 +244,7 @@ async def test_strict_diagnostic_auth_and_limits() -> None:
         response = await client.post(
             "/v1/chat/completions",
             json={
-                "model": "mocktopus/echo",
+                "model": "cuttlefish/echo",
                 "messages": [{"role": "user", "content": "x"}],
                 "future": True,
             },
@@ -258,7 +258,7 @@ async def test_strict_diagnostic_auth_and_limits() -> None:
         unauthenticated = await client.post(
             "/v1/chat/completions",
             json={
-                "model": "mocktopus/echo",
+                "model": "cuttlefish/echo",
                 "messages": [{"role": "user", "content": "x"}],
             },
         )
@@ -272,7 +272,7 @@ async def test_strict_diagnostic_auth_and_limits() -> None:
         response = await client.post(
             "/v1/chat/completions",
             json={
-                "model": "mocktopus/echo",
+                "model": "cuttlefish/echo",
                 "messages": [{"role": "user", "content": "a"}, {"role": "user", "content": "b"}],
             },
         )
@@ -281,7 +281,7 @@ async def test_strict_diagnostic_auth_and_limits() -> None:
 
 @pytest.mark.asyncio
 async def test_server_bearer_token_protects_all_v1_routes() -> None:
-    auth_app = create_app(Settings(bearer_token="octopus-secret", deterministic=True))
+    auth_app = create_app(Settings(bearer_token="cuttlefish-secret", deterministic=True))
     async with httpx.AsyncClient(
         transport=httpx.ASGITransport(app=auth_app), base_url="http://test"
     ) as client:
@@ -289,7 +289,7 @@ async def test_server_bearer_token_protects_all_v1_routes() -> None:
         assert (await client.get("/ready")).status_code == 200
         for headers in (
             {},
-            {"Authorization": "Basic octopus-secret"},
+            {"Authorization": "Basic cuttlefish-secret"},
             {"Authorization": "Bearer wrong"},
             {"Authorization": "Bearer"},
         ):
@@ -297,14 +297,14 @@ async def test_server_bearer_token_protects_all_v1_routes() -> None:
             assert denied.status_code == 401
             assert denied.headers["www-authenticate"] == "Bearer"
             assert denied.json()["error"]["type"] == "authentication_error"
-        authorized = {"Authorization": "Bearer octopus-secret"}
+        authorized = {"Authorization": "Bearer cuttlefish-secret"}
         models = await client.get("/v1/models", headers=authorized)
         assert models.status_code == 200
         completion = await client.post(
             "/v1/chat/completions",
             headers=authorized,
             json={
-                "model": "mocktopus/echo",
+                "model": "cuttlefish/echo",
                 "messages": [{"role": "user", "content": "authenticated"}],
             },
         )

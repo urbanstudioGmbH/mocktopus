@@ -6,14 +6,14 @@ import re
 from collections.abc import Mapping, Sequence
 from typing import Any, cast
 
-from mocktopus.domain import (
+from cuttlefish.domain import (
     CompletionContext,
     CompletionResult,
     FinishReason,
     GeneratedToolCall,
     ToolDefinition,
 )
-from mocktopus.errors import MocktopusError
+from cuttlefish.errors import CuttlefishError
 
 
 def latest_user_text(context: CompletionContext) -> str:
@@ -52,7 +52,7 @@ class FixedStrategy:
     ) -> CompletionResult:
         del context
         return CompletionResult(
-            content=str(config.get("content", "This is a deterministic Mocktopus response."))
+            content=str(config.get("content", "This is a deterministic Cuttlefish response."))
         )
 
 
@@ -376,7 +376,7 @@ class JsonStrategy:
 
 def _schema_value(schema: Mapping[str, Any], *, depth: int, max_depth: int, name: str) -> Any:
     if depth > max_depth:
-        raise MocktopusError(
+        raise CuttlefishError(
             "Tool schema exceeds the configured maximum depth.",
             param="tools",
             code="tool_schema_too_deep",
@@ -407,7 +407,7 @@ def _schema_value(schema: Mapping[str, Any], *, depth: int, max_depth: int, name
         properties = schema.get("properties", {})
         required = schema.get("required", [])
         if not isinstance(properties, Mapping) or not isinstance(required, list):
-            raise MocktopusError(
+            raise CuttlefishError(
                 "Invalid object tool schema.", param="tools", code="invalid_tool_schema"
             )
         return {
@@ -440,7 +440,7 @@ def selected_tool(context: CompletionContext) -> ToolDefinition | None:
     if requested:
         selected = next((tool for tool in ordered if tool.name == requested), None)
         if selected is None:
-            raise MocktopusError(
+            raise CuttlefishError(
                 f"The requested tool '{requested}' was not supplied.",
                 param="tool_choice",
                 code="tool_not_found",
@@ -461,7 +461,7 @@ class ToolCallStrategy:
                 return CompletionResult(
                     content=str(config.get("none_content", "No tool was requested."))
                 )
-            raise MocktopusError(
+            raise CuttlefishError(
                 "The tool-call model requires at least one function tool.",
                 param="tools",
                 code="tools_required",
@@ -497,7 +497,7 @@ class ScriptedStrategy:
         text = latest_user_text(context)
         steps = config.get("steps", [])
         if not isinstance(steps, list):
-            raise MocktopusError(
+            raise CuttlefishError(
                 "Scripted steps must be a list.",
                 status=500,
                 error_type="server_error",

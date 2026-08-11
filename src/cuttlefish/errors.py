@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import Any
 
 
-class MocktopusError(Exception):
+class CuttlefishError(Exception):
     def __init__(
         self,
         message: str,

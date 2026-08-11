@@ -1,5 +1,5 @@
 services:
-  mocktopus:
+  cuttlefish:
     build: .
     ports:
       - "8000:8000"
@@ -10,4 +10,4 @@ services:
       retries: 10
 
   # Configure another service with:
-  # OPENAI_BASE_URL=http://mocktopus:8000/v1
+  # OPENAI_BASE_URL=http://cuttlefish:8000/v1

@@ -3,7 +3,7 @@ from __future__ import annotations
 import math
 from typing import Any
 
-from mocktopus.domain import CompletionContext, CompletionResult, Usage
+from cuttlefish.domain import CompletionContext, CompletionResult, Usage
 
 
 def estimate_text(text: str) -> int:

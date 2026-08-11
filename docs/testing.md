@@ -1,17 +1,17 @@
-# Using Mocktopus in tests
+# Using Cuttlefish in tests
 
 ## Local development
 
 ```bash
 python -m pip install -e .
-mocktopus serve
+cuttlefish serve
 ```
 
 Point an SDK at `http://127.0.0.1:8000/v1`. No key is required unless authentication simulation is
-enabled; SDKs that require a non-empty value can use `mocktopus`.
+enabled; SDKs that require a non-empty value can use `cuttlefish`.
 
-To exercise authentication handling, start Mocktopus with
-`MOCKTOPUS_BEARER_TOKEN=octopus-secret`, use `octopus-secret` as the SDK API key, and verify missing
+To exercise authentication handling, start Cuttlefish with
+`CUTTLEFISH_BEARER_TOKEN=cuttlefish-secret`, use `cuttlefish-secret` as the SDK API key, and verify missing
 or incorrect keys produce HTTP 401.
 
 ## pytest fixture
@@ -25,8 +25,8 @@ import pytest
 
 
 @pytest.fixture(scope="session")
-def mocktopus_url():
-    process = subprocess.Popen(["mocktopus", "serve", "--port", "8765"])
+def cuttlefish_url():
+    process = subprocess.Popen(["cuttlefish", "serve", "--port", "8765"])
     try:
         for _ in range(100):
             try:
@@ -42,19 +42,19 @@ def mocktopus_url():
 
 ## Docker Compose
 
-Use the repository `docker-compose.yml`, or add Mocktopus beside an application and set:
+Use the repository `docker-compose.yml`, or add Cuttlefish beside an application and set:
 
 ```yaml
 environment:
-  OPENAI_BASE_URL: http://mocktopus:8000/v1
+  OPENAI_BASE_URL: http://cuttlefish:8000/v1
 ```
 
 ## GitHub Actions
 
 ```yaml
-- name: Start Mocktopus
+- name: Start Cuttlefish
   run: |
-    docker run -d --name mocktopus -p 8000:8000 mocktopus:ci
+    docker run -d --name cuttlefish -p 8000:8000 cuttlefish:ci
     for i in $(seq 1 30); do
       curl -fsS http://127.0.0.1:8000/ready && break
       sleep 1
@@ -64,7 +64,7 @@ environment:
 Prefer named fault models and explicit seeds in CI. Assert SSE event order, reconstructed content,
 tool argument JSON, and `[DONE]` rather than merely checking HTTP 200.
 
-## Mocktopus's own checks
+## Cuttlefish's own checks
 
 ```bash
 ruff format --check .
@@ -73,6 +73,6 @@ mypy src
 pytest
 python -m build
 pip-audit
-MOCKTOPUS_RUN_CONTAINER_TESTS=1 pytest tests/container
-scripts/container-smoke.sh mocktopus:test
+CUTTLEFISH_RUN_CONTAINER_TESTS=1 pytest tests/container
+scripts/container-smoke.sh cuttlefish:test
 ```

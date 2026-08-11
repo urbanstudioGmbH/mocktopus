@@ -23,5 +23,5 @@ jobs:
       - run: pytest
       - run: pip-audit
       - run: python -m build
-      - run: docker build -t mocktopus:ci .
-      - run: scripts/container-smoke.sh mocktopus:ci
+      - run: docker build -t cuttlefish:ci .
+      - run: scripts/container-smoke.sh cuttlefish:ci

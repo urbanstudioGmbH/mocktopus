@@ -32,10 +32,10 @@ class DefaultRuntimeProvider:
         return digest[:length] if self.deterministic else secrets.token_urlsafe(18)[:length]
 
     def request_id(self, digest: str) -> str:
-        return f"req_mock_{self._suffix(digest)}"
+        return f"req_cuttlefish_{self._suffix(digest)}"
 
     def completion_id(self, digest: str) -> str:
-        return f"chatcmpl-mock_{self._suffix(digest)}"
+        return f"chatcmpl-cuttlefish_{self._suffix(digest)}"
 
     def tool_call_id(self, digest: str, index: int) -> str:
         suffix = stable_digest({"digest": digest, "index": index})

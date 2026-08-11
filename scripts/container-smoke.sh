@@ -1,10 +1,10 @@
 #!/bin/sh
 set -eu
 
-image_name=${1:-mocktopus:test}
+image_name=${1:-cuttlefish:test}
 container_runtime=${CONTAINER_RUNTIME:-docker}
-smoke_name=mocktopus-smoke-$$
-smoke_port=${MOCKTOPUS_SMOKE_PORT:-18080}
+smoke_name=cuttlefish-smoke-$$
+smoke_port=${CUTTLEFISH_SMOKE_PORT:-18080}
 
 cleanup() {
   "$container_runtime" rm -f "$smoke_name" >/dev/null 2>&1 || true
@@ -27,20 +27,20 @@ until curl -fsS "http://127.0.0.1:${smoke_port}/ready" >/dev/null; do
 done
 
 curl -fsS "http://127.0.0.1:${smoke_port}/v1/models" \
-  | grep -q 'mocktopus/eliza'
+  | grep -q 'cuttlefish/eliza'
 
 curl -fsS "http://127.0.0.1:${smoke_port}/v1/chat/completions" \
   -H 'Content-Type: application/json' \
-  -d '{"model":"mocktopus/echo","messages":[{"role":"user","content":"container smoke"}]}' \
+  -d '{"model":"cuttlefish/echo","messages":[{"role":"user","content":"container smoke"}]}' \
   | grep -q 'container smoke'
 
 curl -fsS -N "http://127.0.0.1:${smoke_port}/v1/chat/completions" \
   -H 'Content-Type: application/json' \
-  -d '{"model":"mocktopus/echo","stream":true,"messages":[{"role":"user","content":"stream smoke"}]}' \
+  -d '{"model":"cuttlefish/echo","stream":true,"messages":[{"role":"user","content":"stream smoke"}]}' \
   | grep -q 'data: \[DONE\]'
 
 status=$(curl -sS -o /dev/null -w '%{http_code}' \
   "http://127.0.0.1:${smoke_port}/v1/chat/completions" \
   -H 'Content-Type: application/json' \
-  -d '{"model":"mocktopus/error-429","messages":[{"role":"user","content":"fail"}]}')
+  -d '{"model":"cuttlefish/error-429","messages":[{"role":"user","content":"fail"}]}')
 test "$status" = 429

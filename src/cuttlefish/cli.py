@@ -7,13 +7,13 @@ from typing import Annotated
 
 import typer
 
-from mocktopus import __version__
-from mocktopus.config import load_settings
-from mocktopus.registry import ModelRegistry
+from cuttlefish import __version__
+from cuttlefish.config import load_settings
+from cuttlefish.registry import ModelRegistry
 
 app = typer.Typer(
-    name="mocktopus",
-    help="Eight tentacles. Zero parameters.",
+    name="cuttlefish",
+    help="Ten limbs. Zero parameters.",
     no_args_is_help=True,
     add_completion=False,
 )
@@ -39,10 +39,10 @@ def serve(
         bool, typer.Option(help="Reload on source changes (development only).")
     ] = False,
 ) -> None:
-    """Start the Mocktopus HTTP server."""
+    """Start the Cuttlefish HTTP server."""
     import uvicorn
 
-    from mocktopus.app import create_app
+    from cuttlefish.app import create_app
 
     overrides = {
         "host": host,
@@ -61,22 +61,22 @@ def serve(
         raise typer.BadParameter(str(exc)) from exc
     if reload:
         mapping = {
-            "MOCKTOPUS_HOST": settings.host,
-            "MOCKTOPUS_PORT": settings.port,
-            "MOCKTOPUS_DEFAULT_MODEL": settings.default_model,
-            "MOCKTOPUS_DEFAULT_SEED": settings.default_seed,
-            "MOCKTOPUS_STRICTNESS": settings.strictness,
-            "MOCKTOPUS_LOG_LEVEL": settings.log_level,
-            "MOCKTOPUS_REQUIRE_API_KEY": str(settings.require_api_key).lower(),
+            "CUTTLEFISH_HOST": settings.host,
+            "CUTTLEFISH_PORT": settings.port,
+            "CUTTLEFISH_DEFAULT_MODEL": settings.default_model,
+            "CUTTLEFISH_DEFAULT_SEED": settings.default_seed,
+            "CUTTLEFISH_STRICTNESS": settings.strictness,
+            "CUTTLEFISH_LOG_LEVEL": settings.log_level,
+            "CUTTLEFISH_REQUIRE_API_KEY": str(settings.require_api_key).lower(),
         }
         for key, value in mapping.items():
             os.environ[key] = str(value)
         if config:
-            os.environ["MOCKTOPUS_CONFIG"] = str(config)
+            os.environ["CUTTLEFISH_CONFIG"] = str(config)
         if settings.bearer_token is not None:
-            os.environ["MOCKTOPUS_BEARER_TOKEN"] = settings.bearer_token
+            os.environ["CUTTLEFISH_BEARER_TOKEN"] = settings.bearer_token
         uvicorn.run(
-            "mocktopus.app:app",
+            "cuttlefish.app:app",
             host=settings.host,
             port=settings.port,
             log_level=settings.log_level,
@@ -113,5 +113,5 @@ def validate_config(path: Annotated[Path, typer.Argument(exists=True, dir_okay=F
 
 @app.command()
 def version() -> None:
-    """Print the installed Mocktopus version."""
+    """Print the installed Cuttlefish version."""
     typer.echo(__version__)

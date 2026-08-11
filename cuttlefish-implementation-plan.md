@@ -1,4 +1,4 @@
-# Mocktopus
+# Cuttlefish
 
 ## Project Constitution and Implementation Plan
 
@@ -8,15 +8,15 @@
 **Primary deployment form:** OCI container  
 **Primary compatibility target:** OpenAI Chat Completions API  
 
-> **Eight tentacles. Zero parameters.**
+> **Ten limbs. Zero parameters.**
 
 ---
 
 ## 1. Executive Summary
 
-Mocktopus is a lightweight, deterministic, OpenAI-compatible mock server for developing and testing LLM integrations without requiring an actual language model, GPU, external API, network access, or token expenditure.
+Cuttlefish is a lightweight, deterministic, OpenAI-compatible mock server for developing and testing LLM integrations without requiring an actual language model, GPU, external API, network access, or token expenditure.
 
-Mocktopus does not attempt to emulate model intelligence. It emulates the observable API behavior that software surrounding an LLM depends upon:
+Cuttlefish does not attempt to emulate model intelligence. It emulates the observable API behavior that software surrounding an LLM depends upon:
 
 - request validation;
 - normal and streamed chat completions;
@@ -31,14 +31,14 @@ Mocktopus does not attempt to emulate model intelligence. It emulates the observ
 - malformed or interrupted streams for resilience testing;
 - deterministic conversational behavior for interactive smoke tests.
 
-The default response strategy is an ELIZA-inspired conversational engine. This makes the service pleasant and convincing enough for manual interaction while remaining small, deterministic, offline, and computationally trivial. ELIZA is not the architectural center of Mocktopus. It is one response strategy among several.
+The default response strategy is an ELIZA-inspired conversational engine. This makes the service pleasant and convincing enough for manual interaction while remaining small, deterministic, offline, and computationally trivial. ELIZA is not the architectural center of Cuttlefish. It is one response strategy among several.
 
 The architectural center is a protocol simulator with pluggable scenarios and response strategies.
 
-Mocktopus should be usable within seconds:
+Cuttlefish should be usable within seconds:
 
 ```bash
-docker run --rm -p 8000:8000 ghcr.io/<owner>/mocktopus
+docker run --rm -p 8000:8000 ghcr.io/<owner>/cuttlefish
 ```
 
 An OpenAI-compatible client can then use:
@@ -55,31 +55,31 @@ The first release should be deliberately small, dependable, transparent, and eas
 
 ### 2.1 Name
 
-The project name is **Mocktopus**, explicitly spelled with `ck`.
+The project name is **Cuttlefish**.
 
 The canonical identifiers are:
 
-- project name: `Mocktopus`;
-- Python package: `mocktopus`;
-- CLI command: `mocktopus`;
-- default container name: `mocktopus`;
-- default synthetic model namespace: `mocktopus/*`.
+- project name: `Cuttlefish`;
+- Python package: `cuttlefish`;
+- CLI command: `cuttlefish`;
+- default container name: `cuttlefish`;
+- default synthetic model namespace: `cuttlefish/*`.
 
 ### 2.2 One-sentence description
 
-> Mocktopus is a deterministic OpenAI-compatible mock LLM server for testing chat completions, streaming, tool calls, latency, and failure handling without running a model.
+> Cuttlefish is a deterministic OpenAI-compatible mock LLM server for testing chat completions, streaming, tool calls, latency, and failure handling without running a model.
 
 ### 2.3 Tagline
 
-> Eight tentacles. Zero parameters.
+> Ten limbs. Zero parameters.
 
 ### 2.4 Core promise
 
-A developer should be able to point an existing OpenAI Chat Completions integration at Mocktopus and exercise the surrounding application without changing the application architecture or provisioning inference infrastructure.
+A developer should be able to point an existing OpenAI Chat Completions integration at Cuttlefish and exercise the surrounding application without changing the application architecture or provisioning inference infrastructure.
 
 ### 2.5 Personality
 
-Mocktopus may have a playful public identity, documentation style, mascot, and default conversational behavior. Its runtime behavior, protocol implementation, test suite, and error handling must remain precise and professional.
+Cuttlefish may have a playful public identity, documentation style, mascot, and default conversational behavior. Its runtime behavior, protocol implementation, test suite, and error handling must remain precise and professional.
 
 The joke belongs on the shell. The machinery inside must be boring in the best possible way.
 
@@ -103,13 +103,13 @@ LLM integrations commonly depend on an operational model endpoint during develop
 
 Conventional unit mocks help inside one codebase but do not adequately test the actual HTTP boundary, client SDK, streaming parser, reverse proxy, container network, retry logic, or distributed integration.
 
-Mocktopus solves this by providing a standalone process that behaves like a small subset of the OpenAI API while performing no inference.
+Cuttlefish solves this by providing a standalone process that behaves like a small subset of the OpenAI API while performing no inference.
 
 ---
 
 ## 4. Mission
 
-Mocktopus exists to make LLM integration development and testing:
+Cuttlefish exists to make LLM integration development and testing:
 
 - cheap;
 - deterministic;
@@ -129,7 +129,7 @@ Its purpose is not to evaluate prompts, model quality, factual accuracy, safety 
 
 ### 5.1 Simulate the contract, not the intelligence
 
-Mocktopus must reproduce API shapes, stream mechanics, timing behavior, tool-call envelopes, and errors. It must never claim that its generated content approximates an actual model in quality or semantics.
+Cuttlefish must reproduce API shapes, stream mechanics, timing behavior, tool-call envelopes, and errors. It must never claim that its generated content approximates an actual model in quality or semantics.
 
 ### 5.2 Determinism by default
 
@@ -141,7 +141,7 @@ A zero-configuration launch must work immediately. Advanced behavior should be s
 
 ### 5.4 Compatibility before completeness
 
-Mocktopus should accurately support a useful subset of the OpenAI Chat Completions API. Unsupported fields should be handled intentionally. The project must not chase the entire OpenAI platform surface in the first release.
+Cuttlefish should accurately support a useful subset of the OpenAI Chat Completions API. Unsupported fields should be handled intentionally. The project must not chase the entire OpenAI platform surface in the first release.
 
 ### 5.5 One canonical internal response
 
@@ -163,11 +163,11 @@ Response strategies, scenario selection, chunking, token estimation, and fault b
 
 ### 5.9 Test the ugly paths
 
-Mocktopus is most valuable when it can consistently reproduce the behavior real integrations least enjoy encountering: rate limits, malformed payloads, delayed first tokens, partial tool calls, abrupt disconnects, and other protocol swamp creatures.
+Cuttlefish is most valuable when it can consistently reproduce the behavior real integrations least enjoy encountering: rate limits, malformed payloads, delayed first tokens, partial tool calls, abrupt disconnects, and other protocol swamp creatures.
 
 ### 5.10 Transparent fakery
 
-Generated IDs, model names, headers, logs, and documentation should make clear that the service is Mocktopus. It should not impersonate OpenAI operationally or obscure the fact that it is a test double.
+Generated IDs, model names, headers, logs, and documentation should make clear that the service is Cuttlefish. It should not impersonate OpenAI operationally or obscure the fact that it is a test double.
 
 ---
 
@@ -254,7 +254,7 @@ POST /v1/chat/completions
 
 The implementation should follow the current public API reference closely for the supported subset. The official API reference describes Chat Completions as accepting a list of conversation messages and returning a response, with non-streaming responses represented as `chat.completion` objects and streamed responses represented as chunk events.
 
-Mocktopus is a compatibility implementation, not an OpenAI service. Documentation must use phrases such as “OpenAI-compatible” and “OpenAI-shaped,” not “OpenAI-certified” or any wording that implies endorsement.
+Cuttlefish is a compatibility implementation, not an OpenAI service. Documentation must use phrases such as “OpenAI-compatible” and “OpenAI-shaped,” not “OpenAI-certified” or any wording that implies endorsement.
 
 ### 7.2 Compatibility levels
 
@@ -280,7 +280,7 @@ Version 0.1 should support or intentionally accept:
 
 | Field | Initial behavior |
 |---|---|
-| `model` | Required. Selects a registered Mocktopus model or scenario alias. |
+| `model` | Required. Selects a registered Cuttlefish model or scenario alias. |
 | `messages` | Required. Validated and passed to the response strategy. |
 | `stream` | Controls JSON response versus SSE stream. Defaults to `false`. |
 | `stream_options.include_usage` | Supported where practical. Emits a final usage chunk before `[DONE]`. |
@@ -324,10 +324,10 @@ A normal text completion should resemble:
 
 ```json
 {
-  "id": "chatcmpl-mock_...",
+  "id": "chatcmpl-cuttlefish_...",
   "object": "chat.completion",
   "created": 1785661200,
-  "model": "mocktopus/eliza",
+  "model": "cuttlefish/eliza",
   "choices": [
     {
       "index": 0,
@@ -345,7 +345,7 @@ A normal text completion should resemble:
     "completion_tokens": 9,
     "total_tokens": 21
   },
-  "system_fingerprint": "fp_mocktopus"
+  "system_fingerprint": "fp_cuttlefish"
 }
 ```
 
@@ -422,7 +422,7 @@ FastAPI or Pydantic default validation responses must not leak directly to clien
 Running:
 
 ```bash
-mocktopus serve
+cuttlefish serve
 ```
 
 must start the service on:
@@ -434,7 +434,7 @@ must start the service on:
 with:
 
 - no required API key;
-- default model `mocktopus/eliza`;
+- default model `cuttlefish/eliza`;
 - both streaming and non-streaming enabled;
 - deterministic behavior;
 - concise startup logging;
@@ -445,7 +445,7 @@ with:
 The canonical quick start should be:
 
 ```bash
-docker run --rm -p 8000:8000 ghcr.io/<owner>/mocktopus:latest
+docker run --rm -p 8000:8000 ghcr.io/<owner>/cuttlefish:latest
 ```
 
 The container should run as a non-root user and expose port `8000`.
@@ -455,14 +455,14 @@ The container should run as a non-root user and expose port `8000`.
 Support:
 
 ```bash
-pip install mocktopus
-mocktopus serve
+pip install cuttlefish
+cuttlefish serve
 ```
 
 Also support ephemeral execution with modern package runners when packaging permits:
 
 ```bash
-uvx mocktopus serve
+uvx cuttlefish serve
 ```
 
 ### 8.4 Client configuration
@@ -474,11 +474,11 @@ from openai import OpenAI
 
 client = OpenAI(
     base_url="http://localhost:8000/v1",
-    api_key="mocktopus",
+    api_key="cuttlefish",
 )
 
 response = client.chat.completions.create(
-    model="mocktopus/eliza",
+    model="cuttlefish/eliza",
     messages=[{"role": "user", "content": "My tests are nervous."}],
 )
 
@@ -493,24 +493,24 @@ The project tests should include compatibility tests using the current official 
 
 ### 9.1 Model names as behavior selectors
 
-Mocktopus should expose named synthetic models. This permits standard OpenAI clients to select behavior without custom headers.
+Cuttlefish should expose named synthetic models. This permits standard OpenAI clients to select behavior without custom headers.
 
 Initial built-in models:
 
 | Model ID | Purpose |
 |---|---|
-| `mocktopus/eliza` | Conversational ELIZA-style replies. Default. |
-| `mocktopus/echo` | Echoes the most recent supported user content. |
-| `mocktopus/fixed` | Returns a configured fixed message. |
-| `mocktopus/json` | Returns deterministic JSON content. |
-| `mocktopus/tool-call` | Selects and calls a supplied tool deterministically. |
-| `mocktopus/slow` | Text completion with configured latency. |
-| `mocktopus/error-400` | Returns a synthetic invalid request. |
-| `mocktopus/error-401` | Returns a synthetic authentication failure. |
-| `mocktopus/error-429` | Returns a synthetic rate-limit response. |
-| `mocktopus/error-500` | Returns a synthetic server failure. |
-| `mocktopus/error-503` | Returns a synthetic unavailable response. |
-| `mocktopus/broken-stream` | Starts a stream and terminates abnormally. |
+| `cuttlefish/eliza` | Conversational ELIZA-style replies. Default. |
+| `cuttlefish/echo` | Echoes the most recent supported user content. |
+| `cuttlefish/fixed` | Returns a configured fixed message. |
+| `cuttlefish/json` | Returns deterministic JSON content. |
+| `cuttlefish/tool-call` | Selects and calls a supplied tool deterministically. |
+| `cuttlefish/slow` | Text completion with configured latency. |
+| `cuttlefish/error-400` | Returns a synthetic invalid request. |
+| `cuttlefish/error-401` | Returns a synthetic authentication failure. |
+| `cuttlefish/error-429` | Returns a synthetic rate-limit response. |
+| `cuttlefish/error-500` | Returns a synthetic server failure. |
+| `cuttlefish/error-503` | Returns a synthetic unavailable response. |
+| `cuttlefish/broken-stream` | Starts a stream and terminates abnormally. |
 
 ### 9.2 Model metadata
 
@@ -521,7 +521,7 @@ Each model object should include at least:
 - `id`;
 - `object: model`;
 - `created`;
-- `owned_by: mocktopus`.
+- `owned_by: cuttlefish`.
 
 Custom models loaded through configuration should appear in the registry.
 
@@ -594,7 +594,7 @@ Dependency count should remain small. A dependency must earn its tentacle.
 Recommended initial structure:
 
 ```text
-mocktopus/
+cuttlefish/
 ├── pyproject.toml
 ├── README.md
 ├── LICENSE
@@ -604,7 +604,7 @@ mocktopus/
 ├── .dockerignore
 ├── .gitignore
 ├── src/
-│   └── mocktopus/
+│   └── cuttlefish/
 │       ├── __init__.py
 │       ├── __main__.py
 │       ├── app.py
@@ -877,7 +877,7 @@ Possible match keys:
 - requested model;
 - tool names;
 - prior tool result;
-- explicit Mocktopus scenario metadata.
+- explicit Cuttlefish scenario metadata.
 
 A later optional stateful mode may use a session key, but it is not required for version 0.1.
 
@@ -942,16 +942,16 @@ Examples:
 
 ```yaml
 models:
-  mocktopus/eliza:
+  cuttlefish/eliza:
     strategy: eliza
 
-  mocktopus/slow:
+  cuttlefish/slow:
     strategy: eliza
     timing:
       first_token_delay_ms: 500
       inter_chunk_delay_ms: 75
 
-  mocktopus/error-429:
+  cuttlefish/error-429:
     strategy: fixed
     response: "unused"
     fault:
@@ -967,7 +967,7 @@ Primary selection must use the `model` field.
 Optionally support a disabled-by-default request header for test harnesses:
 
 ```text
-X-Mocktopus-Scenario: <scenario-id>
+X-Cuttlefish-Scenario: <scenario-id>
 ```
 
 This override must be configurable because production-like client tests may need to ensure only standard fields are used.
@@ -1205,20 +1205,20 @@ Determinism must not depend on global mutable random state. Each request gets an
 Use a clear prefix:
 
 ```text
-MOCKTOPUS_HOST
-MOCKTOPUS_PORT
-MOCKTOPUS_LOG_LEVEL
-MOCKTOPUS_DEFAULT_MODEL
-MOCKTOPUS_DEFAULT_SEED
-MOCKTOPUS_STRICTNESS
-MOCKTOPUS_CONFIG
-MOCKTOPUS_REQUIRE_API_KEY
-MOCKTOPUS_API_KEYS
-MOCKTOPUS_FIRST_TOKEN_DELAY_MS
-MOCKTOPUS_INTER_CHUNK_DELAY_MS
-MOCKTOPUS_MAX_OUTPUT_CHARACTERS
-MOCKTOPUS_MAX_REQUEST_BYTES
-MOCKTOPUS_ENABLE_DOCS
+CUTTLEFISH_HOST
+CUTTLEFISH_PORT
+CUTTLEFISH_LOG_LEVEL
+CUTTLEFISH_DEFAULT_MODEL
+CUTTLEFISH_DEFAULT_SEED
+CUTTLEFISH_STRICTNESS
+CUTTLEFISH_CONFIG
+CUTTLEFISH_REQUIRE_API_KEY
+CUTTLEFISH_API_KEYS
+CUTTLEFISH_FIRST_TOKEN_DELAY_MS
+CUTTLEFISH_INTER_CHUNK_DELAY_MS
+CUTTLEFISH_MAX_OUTPUT_CHARACTERS
+CUTTLEFISH_MAX_REQUEST_BYTES
+CUTTLEFISH_ENABLE_DOCS
 ```
 
 ### 18.2 CLI
@@ -1226,10 +1226,10 @@ MOCKTOPUS_ENABLE_DOCS
 Recommended commands:
 
 ```text
-mocktopus serve
-mocktopus models
-mocktopus validate-config <path>
-mocktopus version
+cuttlefish serve
+cuttlefish models
+cuttlefish validate-config <path>
+cuttlefish version
 ```
 
 Recommended `serve` options:
@@ -1254,7 +1254,7 @@ Configuration errors must fail startup with concise, actionable messages. Do not
 
 ### 18.4 Secrets
 
-Mocktopus does not need real provider keys.
+Cuttlefish does not need real provider keys.
 
 Optional authentication simulation should compare incoming bearer tokens against configured test values. Logs must redact authorization headers.
 
@@ -1268,7 +1268,7 @@ Default logs should be concise and structured enough for containers.
 
 Each request log should include, subject to privacy configuration:
 
-- Mocktopus request ID;
+- Cuttlefish request ID;
 - HTTP method and route;
 - selected model/scenario;
 - streaming flag;
@@ -1285,9 +1285,9 @@ Do not log message content by default.
 Add useful diagnostic headers:
 
 ```text
-X-Mocktopus-Request-Id
-X-Mocktopus-Model
-X-Mocktopus-Scenario
+X-Cuttlefish-Request-Id
+X-Cuttlefish-Model
+X-Cuttlefish-Scenario
 ```
 
 Diagnostic headers should be stable and documented. Avoid cluttering compatibility responses with unnecessary custom fields.
@@ -1366,8 +1366,8 @@ FROM python:3.12-slim AS runtime
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 
-RUN groupadd --system mocktopus \
-    && useradd --system --gid mocktopus --create-home mocktopus
+RUN groupadd --system cuttlefish \
+    && useradd --system --gid cuttlefish --create-home cuttlefish
 
 WORKDIR /app
 
@@ -1375,12 +1375,12 @@ COPY dist/*.whl /tmp/
 RUN pip install --no-cache-dir /tmp/*.whl \
     && rm -f /tmp/*.whl
 
-USER mocktopus
+USER cuttlefish
 EXPOSE 8000
 
 HEALTHCHECK CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"
 
-ENTRYPOINT ["mocktopus"]
+ENTRYPOINT ["cuttlefish"]
 CMD ["serve", "--host", "0.0.0.0", "--port", "8000"]
 ```
 
@@ -1402,7 +1402,7 @@ Do not overwrite immutable semantic-version tags.
 
 ### 21.4 Compose example
 
-Provide a minimal `docker-compose.yml` showing another service pointing its OpenAI base URL to Mocktopus.
+Provide a minimal `docker-compose.yml` showing another service pointing its OpenAI base URL to Cuttlefish.
 
 ---
 
@@ -1416,7 +1416,7 @@ Expose:
 
 ```toml
 [project.scripts]
-mocktopus = "mocktopus.cli:app"
+cuttlefish = "cuttlefish.cli:app"
 ```
 
 ### 22.2 Versioning
@@ -1437,7 +1437,7 @@ Apache-2.0 offers an explicit patent grant. MIT is shorter. Do not mix copied EL
 
 ### 23.1 Test philosophy
 
-Mocktopus is itself test infrastructure. Its own tests must therefore be unusually disciplined.
+Cuttlefish is itself test infrastructure. Its own tests must therefore be unusually disciplined.
 
 Tests should verify protocol bytes and behavior, not only Python objects.
 
@@ -1551,7 +1551,7 @@ Property-based testing is useful but optional for version 0.1. High-value candid
 
 ### 23.9 Performance tests
 
-Mocktopus is not performance-sensitive, but it should not accidentally serialize all streams globally.
+Cuttlefish is not performance-sensitive, but it should not accidentally serialize all streams globally.
 
 Add a modest concurrency smoke benchmark, for example 100 concurrent short requests, to catch locks, blocking sleeps, and obvious leaks. Do not advertise benchmark numbers as a production capacity guarantee.
 
@@ -1605,7 +1605,7 @@ The README should contain:
 - tool-call example;
 - built-in model table;
 - configuration summary;
-- warning that Mocktopus does not run an LLM;
+- warning that Cuttlefish does not run an LLM;
 - link to compatibility matrix;
 - link to scenario documentation;
 - license.
@@ -1620,7 +1620,7 @@ Document built-in scenarios and custom YAML syntax with complete examples.
 
 ### 25.4 Testing guide
 
-Show how downstream projects can use Mocktopus in:
+Show how downstream projects can use Cuttlefish in:
 
 - local development;
 - Docker Compose;
@@ -1665,8 +1665,8 @@ Deliver:
 Acceptance:
 
 - package installs;
-- `mocktopus version` works;
-- `mocktopus serve` starts;
+- `cuttlefish version` works;
+- `cuttlefish serve` starts;
 - health endpoint returns 200;
 - CI is green.
 
@@ -1801,7 +1801,7 @@ Acceptance:
 
 Version 0.1 is complete when all of the following are true:
 
-1. A user can start Mocktopus using one Docker command.
+1. A user can start Cuttlefish using one Docker command.
 2. `GET /health` and `GET /ready` return successful JSON responses.
 3. `GET /v1/models` lists built-in synthetic models.
 4. An OpenAI-compatible client can request a non-streaming chat completion.
@@ -1898,7 +1898,7 @@ server:
   host: 0.0.0.0
   port: 8000
   strictness: lenient
-  default_model: mocktopus/eliza
+  default_model: cuttlefish/eliza
   default_seed: 1
   max_request_bytes: 1048576
   max_output_characters: 65536
@@ -1914,27 +1914,27 @@ streaming:
   maximum_duration_ms: 30000
 
 models:
-  mocktopus/eliza:
+  cuttlefish/eliza:
     strategy: eliza
 
-  mocktopus/echo:
+  cuttlefish/echo:
     strategy: echo
     config:
       prefix: ""
       suffix: ""
 
-  mocktopus/fixed:
+  cuttlefish/fixed:
     strategy: fixed
     config:
-      content: "This is a deterministic Mocktopus response."
+      content: "This is a deterministic Cuttlefish response."
 
-  mocktopus/slow:
+  cuttlefish/slow:
     strategy: eliza
     timing:
       first_token_delay_ms: 500
       inter_chunk_delay_ms: 50
 
-  mocktopus/error-429:
+  cuttlefish/error-429:
     strategy: fixed
     config:
       content: "unused"
@@ -1943,7 +1943,7 @@ models:
       status: 429
       error_type: rate_limit_error
       code: rate_limit_exceeded
-      message: Synthetic Mocktopus rate limit.
+      message: Synthetic Cuttlefish rate limit.
       headers:
         Retry-After: "1"
 ```
@@ -1956,10 +1956,10 @@ models:
 
 ```bash
 curl http://localhost:8000/v1/chat/completions \
-  -H 'Authorization: Bearer mocktopus' \
+  -H 'Authorization: Bearer cuttlefish' \
   -H 'Content-Type: application/json' \
   -d '{
-    "model": "mocktopus/eliza",
+    "model": "cuttlefish/eliza",
     "messages": [
       {"role": "system", "content": "You are a test endpoint."},
       {"role": "user", "content": "My deployment pipeline keeps failing."}
@@ -1971,10 +1971,10 @@ curl http://localhost:8000/v1/chat/completions \
 
 ```bash
 curl -N http://localhost:8000/v1/chat/completions \
-  -H 'Authorization: Bearer mocktopus' \
+  -H 'Authorization: Bearer cuttlefish' \
   -H 'Content-Type: application/json' \
   -d '{
-    "model": "mocktopus/eliza",
+    "model": "cuttlefish/eliza",
     "stream": true,
     "messages": [
       {"role": "user", "content": "My stream parser is afraid."}
@@ -1988,7 +1988,7 @@ curl -N http://localhost:8000/v1/chat/completions \
 curl http://localhost:8000/v1/chat/completions \
   -H 'Content-Type: application/json' \
   -d '{
-    "model": "mocktopus/tool-call",
+    "model": "cuttlefish/tool-call",
     "messages": [
       {"role": "user", "content": "What is the weather?"}
     ],
@@ -2022,7 +2022,7 @@ curl http://localhost:8000/v1/chat/completions \
 curl -i http://localhost:8000/v1/chat/completions \
   -H 'Content-Type: application/json' \
   -d '{
-    "model": "mocktopus/error-429",
+    "model": "cuttlefish/error-429",
     "messages": [{"role": "user", "content": "Please fail."}]
   }'
 ```
@@ -2061,7 +2061,7 @@ A later transport layer could simulate bandwidth limits, header delays, and conn
 
 ## 32. Definition of Done
 
-Mocktopus is successful when a developer can replace a real LLM endpoint with it, run ordinary integration flows, stream text, receive deterministic tool calls, provoke failures on command, and then restore the real endpoint without redesigning the client.
+Cuttlefish is successful when a developer can replace a real LLM endpoint with it, run ordinary integration flows, stream text, receive deterministic tool calls, provoke failures on command, and then restore the real endpoint without redesigning the client.
 
 The service should feel almost disappointingly easy to run.
 
@@ -2085,7 +2085,7 @@ Because the external API evolves, compatibility changes should be deliberate, ve
 
 ## 34. Final Instruction to the Implementing Agent
 
-Build Mocktopus as a compact piece of real infrastructure, not as a demo script.
+Build Cuttlefish as a compact piece of real infrastructure, not as a demo script.
 
 Prioritize in this order:
 
@@ -2098,4 +2098,3 @@ Prioritize in this order:
 7. playful presentation.
 
 Do not enlarge the project merely because more abstraction is possible. Complete the specified vertical slices, test them through real client boundaries, document limitations honestly, and leave the repository in a state where another engineer can understand the entire runtime without spelunking through an aquarium of indirection.
-

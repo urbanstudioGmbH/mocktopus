@@ -2,21 +2,21 @@ from __future__ import annotations
 
 import pytest
 
-from mocktopus.config import Settings, load_settings
-from mocktopus.domain import CompletionContext, CompletionResult, NormalizedMessage
-from mocktopus.engine import CompletionEngine, apply_post_processing
-from mocktopus.ids import DefaultRuntimeProvider, stable_digest, stable_seed
-from mocktopus.protocol import ChatCompletionRequest
-from mocktopus.registry import ModelRegistry
-from mocktopus.strategies import (
+from cuttlefish.config import Settings, load_settings
+from cuttlefish.domain import CompletionContext, CompletionResult, NormalizedMessage
+from cuttlefish.engine import CompletionEngine, apply_post_processing
+from cuttlefish.ids import DefaultRuntimeProvider, stable_digest, stable_seed
+from cuttlefish.protocol import ChatCompletionRequest
+from cuttlefish.registry import ModelRegistry
+from cuttlefish.strategies import (
     ElizaStrategy,
     FrenchElizaStrategy,
     GermanElizaStrategy,
     ScriptedStrategy,
     reflect,
 )
-from mocktopus.streaming import chunk_text
-from mocktopus.usage import estimate_text
+from cuttlefish.streaming import chunk_text
+from cuttlefish.usage import estimate_text
 
 
 def test_stable_digest_and_seed_ignore_python_hash_randomization() -> None:
@@ -80,7 +80,7 @@ def test_token_estimate_is_bounded_and_deterministic() -> None:
 async def test_eliza_is_deterministic_and_uses_latest_user_message() -> None:
     context = CompletionContext(
         request_id="req",
-        model="mocktopus/eliza",
+        model="cuttlefish/eliza",
         messages=(
             NormalizedMessage("user", "Hello"),
             NormalizedMessage("assistant", "Hello"),
@@ -107,13 +107,13 @@ async def test_eliza_is_deterministic_and_uses_latest_user_message() -> None:
     [
         (
             GermanElizaStrategy(),
-            "mocktopus/eliza-german",
+            "cuttlefish/eliza-german",
             "Ich bin unzufrieden mit meinem Server.",
             "deinem Server",
         ),
         (
             FrenchElizaStrategy(),
-            "mocktopus/eliza-french",
+            "cuttlefish/eliza-french",
             "Je suis inquiet pour mon serveur.",
             "votre serveur",
         ),
@@ -144,8 +144,8 @@ async def test_localized_eliza_reflects_and_is_deterministic(
 @pytest.mark.parametrize(
     ("strategy", "model", "expected"),
     [
-        (GermanElizaStrategy(), "mocktopus/eliza-german", "Worüber möchtest du sprechen?"),
-        (FrenchElizaStrategy(), "mocktopus/eliza-french", "De quoi souhaitez-vous parler ?"),
+        (GermanElizaStrategy(), "cuttlefish/eliza-german", "Worüber möchtest du sprechen?"),
+        (FrenchElizaStrategy(), "cuttlefish/eliza-french", "De quoi souhaitez-vous parler ?"),
     ],
 )
 async def test_localized_eliza_has_localized_empty_response(
@@ -167,14 +167,14 @@ async def test_localized_eliza_has_localized_empty_response(
 
 
 def test_configuration_precedence_and_custom_model(tmp_path) -> None:
-    config = tmp_path / "mocktopus.yaml"
+    config = tmp_path / "cuttlefish.yaml"
     config.write_text(
         """
 server:
   port: 7000
-  default_model: mocktopus/custom
+  default_model: cuttlefish/custom
 models:
-  mocktopus/custom:
+  cuttlefish/custom:
     strategy: fixed
     config:
       content: configured
@@ -183,11 +183,11 @@ models:
     )
     settings = load_settings(
         config_path=config,
-        environ={"MOCKTOPUS_PORT": "7001"},
+        environ={"CUTTLEFISH_PORT": "7001"},
         cli_overrides={"port": 7002},
     )
     assert settings.port == 7002
-    assert ModelRegistry.from_settings(settings).get("mocktopus/custom") is not None
+    assert ModelRegistry.from_settings(settings).get("cuttlefish/custom") is not None
 
 
 def test_bearer_token_configuration_from_environment_and_yaml(tmp_path) -> None:
@@ -198,11 +198,11 @@ def test_bearer_token_configuration_from_environment_and_yaml(tmp_path) -> None:
     assert from_yaml.accepted_bearer_tokens == ("yaml-secret",)
     from_environment = load_settings(
         config_path=config,
-        environ={"MOCKTOPUS_BEARER_TOKEN": "environment-secret"},
+        environ={"CUTTLEFISH_BEARER_TOKEN": "environment-secret"},
     )
     assert from_environment.bearer_token == "environment-secret"
     with pytest.raises(ValueError, match="must not be empty"):
-        load_settings(environ={"MOCKTOPUS_BEARER_TOKEN": ""})
+        load_settings(environ={"CUTTLEFISH_BEARER_TOKEN": ""})
 
 
 def test_invalid_configuration_fails_fast(tmp_path) -> None:
@@ -215,9 +215,9 @@ def test_invalid_configuration_fails_fast(tmp_path) -> None:
 def test_localized_slow_models_share_timing_and_use_matching_strategies() -> None:
     registry = ModelRegistry.from_settings(Settings())
     expected = {
-        "mocktopus/eliza-slow": "eliza",
-        "mocktopus/eliza-slow-german": "eliza_german",
-        "mocktopus/eliza-slow-french": "eliza_french",
+        "cuttlefish/eliza-slow": "eliza",
+        "cuttlefish/eliza-slow-german": "eliza_german",
+        "cuttlefish/eliza-slow-french": "eliza_french",
     }
     for model_id, strategy_name in expected.items():
         scenario = registry.get(model_id)
@@ -225,7 +225,7 @@ def test_localized_slow_models_share_timing_and_use_matching_strategies() -> Non
         assert scenario.strategy_name == strategy_name
         assert scenario.timing.first_token_delay_ms == 500
         assert scenario.timing.inter_chunk_delay_ms == 50
-    assert registry.get("mocktopus/slow") is None
+    assert registry.get("cuttlefish/slow") is None
 
 
 @pytest.mark.asyncio
@@ -233,7 +233,7 @@ async def test_seeded_jitter_and_scripted_tool_calls_are_deterministic() -> None
     settings = Settings(
         deterministic=True,
         model_definitions={
-            "mocktopus/jitter": {
+            "cuttlefish/jitter": {
                 "strategy": "fixed",
                 "config": {"content": "jitter"},
                 "timing": {
@@ -248,7 +248,7 @@ async def test_seeded_jitter_and_scripted_tool_calls_are_deterministic() -> None
     engine = CompletionEngine(settings, ModelRegistry.from_settings(settings), runtime)
     request = ChatCompletionRequest.model_validate(
         {
-            "model": "mocktopus/jitter",
+            "model": "cuttlefish/jitter",
             "messages": [{"role": "user", "content": "same"}],
             "seed": 9,
         }
@@ -260,7 +260,7 @@ async def test_seeded_jitter_and_scripted_tool_calls_are_deterministic() -> None
 
     context = CompletionContext(
         request_id="req",
-        model="mocktopus/scripted",
+        model="cuttlefish/scripted",
         messages=(NormalizedMessage("user", "Lookup"),),
         tools=(),
         tool_choice=None,

@@ -1,6 +1,6 @@
 # OpenAI Chat Completions compatibility
 
-Mocktopus implements a focused subset of the OpenAI Chat Completions wire protocol. The
+Cuttlefish implements a focused subset of the OpenAI Chat Completions wire protocol. The
 categories below describe version 1.0 behavior; fields not listed are accepted in lenient mode and
 rejected in strict mode.
 
@@ -8,7 +8,7 @@ rejected in strict mode.
 
 | Field | Status | Behavior |
 | --- | --- | --- |
-| `model` | Implemented | Required; selects a registered Mocktopus scenario. |
+| `model` | Implemented | Required; selects a registered Cuttlefish scenario. |
 | `messages` | Implemented | Required; accepts `system`, `developer`, `user`, `assistant`, and `tool`. |
 | message string content | Implemented | Used by response strategies. |
 | text content parts | Partial | Text is joined; other parts are ignored in lenient mode and rejected in strict mode. |
@@ -42,10 +42,10 @@ rejected in strict mode.
 | `choices[n>1]` | Unsupported | Deliberately outside version 1.0. |
 | exact provider token counts | Unsupported | Counts are deterministic approximations. |
 | multimodal output, audio, logprobs | Unsupported | No placeholder emulation. |
-| other OpenAI endpoints | Unsupported | Mocktopus is not a complete platform emulator. |
+| other OpenAI endpoints | Unsupported | Cuttlefish is not a complete platform emulator. |
 
 The reference shape was checked against the current official
 [Chat Completions](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create)
 and [Models](https://developers.openai.com/api/reference/resources/models/methods/list) API
-references while implementing 0.1. Mocktopus is independently implemented and is not endorsed by
+references while implementing 0.1. Cuttlefish is independently implemented and is not endorsed by
 OpenAI.

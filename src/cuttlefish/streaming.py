@@ -6,7 +6,7 @@ import re
 from collections.abc import AsyncIterator
 from typing import Any, Protocol
 
-from mocktopus.domain import ResponsePlan
+from cuttlefish.domain import ResponsePlan
 
 
 def chunk_text(
@@ -47,7 +47,7 @@ def _chunk(
         "object": "chat.completion.chunk",
         "created": plan.created,
         "model": plan.model,
-        "system_fingerprint": "fp_mocktopus",
+        "system_fingerprint": "fp_cuttlefish",
         "choices": choices,
         "usage": usage,
     }

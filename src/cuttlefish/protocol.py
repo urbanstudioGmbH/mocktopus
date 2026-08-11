@@ -69,7 +69,7 @@ class ChatCompletionRequest(BaseModel):
     @model_validator(mode="after")
     def validate_combinations(self) -> ChatCompletionRequest:
         if self.n != 1:
-            raise ValueError("Mocktopus supports only n=1")
+            raise ValueError("Cuttlefish supports only n=1")
         if self.stream_options is not None and not self.stream:
             raise ValueError("stream_options may only be used when stream=true")
         if self.logprobs or self.top_logprobs is not None:

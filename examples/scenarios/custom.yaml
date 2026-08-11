@@ -1,5 +1,5 @@
 server:
-  default_model: mocktopus/demo
+  default_model: cuttlefish/demo
 
 streaming:
   chunker: word
@@ -7,12 +7,12 @@ streaming:
   inter_chunk_delay_ms: 0
 
 models:
-  mocktopus/demo:
+  cuttlefish/demo:
     strategy: fixed
     config:
-      content: "Hello from a custom Mocktopus scenario."
+      content: "Hello from a custom Cuttlefish scenario."
 
-  mocktopus/scripted-refund:
+  cuttlefish/scripted-refund:
     strategy: scripted
     config:
       steps:

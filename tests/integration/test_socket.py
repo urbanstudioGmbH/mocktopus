@@ -24,7 +24,7 @@ def server(*extra_arguments: str) -> Iterator[str]:
         [
             sys.executable,
             "-m",
-            "mocktopus",
+            "cuttlefish",
             "serve",
             "--host",
             "127.0.0.1",
@@ -66,7 +66,7 @@ def server(*extra_arguments: str) -> Iterator[str]:
 def test_real_socket_stream_is_incremental_and_cancellable() -> None:
     with server() as base_url:
         request = {
-            "model": "mocktopus/eliza-slow",
+            "model": "cuttlefish/eliza-slow",
             "stream": True,
             "messages": [{"role": "user", "content": "My stream is slow."}],
         }

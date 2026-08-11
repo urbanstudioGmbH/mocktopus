@@ -5,20 +5,20 @@ import random
 from dataclasses import replace
 from typing import Any
 
-from mocktopus.config import Settings
-from mocktopus.domain import (
+from cuttlefish.config import Settings
+from cuttlefish.domain import (
     CompletionContext,
     CompletionResult,
     NormalizedMessage,
     ResponsePlan,
     ToolDefinition,
 )
-from mocktopus.errors import MocktopusError
-from mocktopus.ids import RuntimeProvider, stable_digest, stable_seed
-from mocktopus.protocol import ChatCompletionRequest
-from mocktopus.registry import ModelRegistry
-from mocktopus.strategies import strategy_for
-from mocktopus.usage import estimate_usage
+from cuttlefish.errors import CuttlefishError
+from cuttlefish.ids import RuntimeProvider, stable_digest, stable_seed
+from cuttlefish.protocol import ChatCompletionRequest
+from cuttlefish.registry import ModelRegistry
+from cuttlefish.strategies import strategy_for
+from cuttlefish.usage import estimate_usage
 
 
 def _message_text(content: str | list[dict[str, Any]] | None, strictness: str) -> str | None:
@@ -32,7 +32,7 @@ def _message_text(content: str | list[dict[str, Any]] | None, strictness: str) -
         else:
             unsupported.append(str(part.get("type", "unknown")))
     if unsupported and strictness == "strict":
-        raise MocktopusError(
+        raise CuttlefishError(
             f"Unsupported content part type(s): {', '.join(unsupported)}.",
             param="messages",
             code="unsupported_content_type",
@@ -87,7 +87,7 @@ class CompletionEngine:
         model_id = scenario_override or request.model
         scenario = self.registry.get(model_id)
         if scenario is None:
-            raise MocktopusError(
+            raise CuttlefishError(
                 f"The model '{model_id}' does not exist.",
                 status=404,
                 param="model",
@@ -223,5 +223,5 @@ def response_body(plan: ResponsePlan) -> dict[str, Any]:
             }
         ],
         "usage": plan.usage.as_dict(),
-        "system_fingerprint": "fp_mocktopus",
+        "system_fingerprint": "fp_cuttlefish",
     }

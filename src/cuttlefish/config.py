@@ -23,7 +23,7 @@ class Settings:
     host: str = "0.0.0.0"
     port: int = 8000
     log_level: str = "info"
-    default_model: str = "mocktopus/eliza"
+    default_model: str = "cuttlefish/eliza"
     default_seed: int = 0
     strictness: str = "lenient"
     config_path: Path | None = None
@@ -82,23 +82,23 @@ class Settings:
 
 
 ENV_MAP: dict[str, tuple[str, Any]] = {
-    "MOCKTOPUS_HOST": ("host", str),
-    "MOCKTOPUS_PORT": ("port", int),
-    "MOCKTOPUS_LOG_LEVEL": ("log_level", str),
-    "MOCKTOPUS_DEFAULT_MODEL": ("default_model", str),
-    "MOCKTOPUS_DEFAULT_SEED": ("default_seed", int),
-    "MOCKTOPUS_SEED": ("default_seed", int),
-    "MOCKTOPUS_STRICTNESS": ("strictness", str),
-    "MOCKTOPUS_BEARER_TOKEN": ("bearer_token", str),
-    "MOCKTOPUS_REQUIRE_API_KEY": ("require_api_key", _env_bool),
-    "MOCKTOPUS_FIRST_TOKEN_DELAY_MS": ("first_token_delay_ms", int),
-    "MOCKTOPUS_INTER_CHUNK_DELAY_MS": ("inter_chunk_delay_ms", int),
-    "MOCKTOPUS_MAX_OUTPUT_CHARACTERS": ("max_output_characters", int),
-    "MOCKTOPUS_MAX_REQUEST_BYTES": ("max_request_bytes", int),
-    "MOCKTOPUS_ENABLE_DOCS": ("enable_docs", _env_bool),
-    "MOCKTOPUS_SCENARIO_HEADER": ("scenario_header", _env_bool),
-    "MOCKTOPUS_CHUNKER": ("chunker", str),
-    "MOCKTOPUS_DETERMINISTIC": ("deterministic", _env_bool),
+    "CUTTLEFISH_HOST": ("host", str),
+    "CUTTLEFISH_PORT": ("port", int),
+    "CUTTLEFISH_LOG_LEVEL": ("log_level", str),
+    "CUTTLEFISH_DEFAULT_MODEL": ("default_model", str),
+    "CUTTLEFISH_DEFAULT_SEED": ("default_seed", int),
+    "CUTTLEFISH_SEED": ("default_seed", int),
+    "CUTTLEFISH_STRICTNESS": ("strictness", str),
+    "CUTTLEFISH_BEARER_TOKEN": ("bearer_token", str),
+    "CUTTLEFISH_REQUIRE_API_KEY": ("require_api_key", _env_bool),
+    "CUTTLEFISH_FIRST_TOKEN_DELAY_MS": ("first_token_delay_ms", int),
+    "CUTTLEFISH_INTER_CHUNK_DELAY_MS": ("inter_chunk_delay_ms", int),
+    "CUTTLEFISH_MAX_OUTPUT_CHARACTERS": ("max_output_characters", int),
+    "CUTTLEFISH_MAX_REQUEST_BYTES": ("max_request_bytes", int),
+    "CUTTLEFISH_ENABLE_DOCS": ("enable_docs", _env_bool),
+    "CUTTLEFISH_SCENARIO_HEADER": ("scenario_header", _env_bool),
+    "CUTTLEFISH_CHUNKER": ("chunker", str),
+    "CUTTLEFISH_DETERMINISTIC": ("deterministic", _env_bool),
 }
 
 
@@ -143,7 +143,7 @@ def load_settings(
     environ: Mapping[str, str] | None = None,
 ) -> Settings:
     env = os.environ if environ is None else environ
-    selected_path = config_path or env.get("MOCKTOPUS_CONFIG")
+    selected_path = config_path or env.get("CUTTLEFISH_CONFIG")
     values: dict[str, Any] = {}
     path: Path | None = None
     if selected_path:
@@ -155,9 +155,9 @@ def load_settings(
                 values[field_name] = converter(env[key])
             except (TypeError, ValueError) as exc:
                 raise ValueError(f"invalid {key}: {exc}") from exc
-    if "MOCKTOPUS_API_KEYS" in env:
+    if "CUTTLEFISH_API_KEYS" in env:
         values["api_keys"] = tuple(
-            v.strip() for v in env["MOCKTOPUS_API_KEYS"].split(",") if v.strip()
+            v.strip() for v in env["CUTTLEFISH_API_KEYS"].split(",") if v.strip()
         )
     for key, value in (cli_overrides or {}).items():
         if value is not None:

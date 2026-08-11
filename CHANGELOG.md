@@ -1,6 +1,12 @@
 # Changelog
 
-All notable changes to Mocktopus are documented here.
+All notable changes to Cuttlefish are documented here.
+
+## Unreleased
+
+- Renamed the project and its complete public contract to Cuttlefish, including the Python package,
+  CLI command, model namespace, environment variables, HTTP headers, container examples, and
+  documentation.
 
 ## 1.0.0 - 2026-08-02
 

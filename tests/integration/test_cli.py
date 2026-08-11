@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typer.testing import CliRunner
 
-from mocktopus.cli import app
+from cuttlefish.cli import app
 
 runner = CliRunner()
 
@@ -13,7 +13,7 @@ def test_version_and_models_commands() -> None:
     assert version.stdout.strip() == "1.0.0"
     models = runner.invoke(app, ["models"])
     assert models.exit_code == 0
-    assert "mocktopus/eliza" in models.stdout
+    assert "cuttlefish/eliza" in models.stdout
     serve_help = runner.invoke(app, ["serve", "--help"])
     assert serve_help.exit_code == 0
     assert "--bearer-token" in serve_help.stdout

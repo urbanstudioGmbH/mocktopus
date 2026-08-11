@@ -1,6 +1,6 @@
 # Architecture
 
-Mocktopus simulates an API contract, not model intelligence. Each request follows one path:
+Cuttlefish simulates an API contract, not model intelligence. Each request follows one path:
 
 ```text
 HTTP JSON -> validation -> immutable context -> scenario strategy

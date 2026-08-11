@@ -8,24 +8,24 @@ server begins accepting traffic.
 
 | Model | Behavior |
 | --- | --- |
-| `mocktopus/eliza` | Deterministic reflective conversation. |
-| `mocktopus/eliza-german` | Deterministic reflective conversation in German. |
-| `mocktopus/eliza-french` | Deterministic reflective conversation in French. |
-| `mocktopus/echo` | Echoes the latest user text. |
-| `mocktopus/fixed` | Fixed smoke-test sentence. |
-| `mocktopus/json` | Stable JSON assistant content. |
-| `mocktopus/tool-call` | Deterministically selects a supplied function and generates arguments. |
-| `mocktopus/eliza-slow` | English ELIZA response with first-token and inter-chunk delays. |
-| `mocktopus/eliza-slow-german` | German ELIZA response with the same delays. |
-| `mocktopus/eliza-slow-french` | French ELIZA response with the same delays. |
-| `mocktopus/error-400`, `-401`, `-403`, `-408`, `-409`, `-429`, `-500`, `-502`, `-503`, `-504` | Normalized synthetic HTTP errors. |
-| `mocktopus/broken-stream` | Emits one chunk and ends without `[DONE]`. |
+| `cuttlefish/eliza` | Deterministic reflective conversation. |
+| `cuttlefish/eliza-german` | Deterministic reflective conversation in German. |
+| `cuttlefish/eliza-french` | Deterministic reflective conversation in French. |
+| `cuttlefish/echo` | Echoes the latest user text. |
+| `cuttlefish/fixed` | Fixed smoke-test sentence. |
+| `cuttlefish/json` | Stable JSON assistant content. |
+| `cuttlefish/tool-call` | Deterministically selects a supplied function and generates arguments. |
+| `cuttlefish/eliza-slow` | English ELIZA response with first-token and inter-chunk delays. |
+| `cuttlefish/eliza-slow-german` | German ELIZA response with the same delays. |
+| `cuttlefish/eliza-slow-french` | French ELIZA response with the same delays. |
+| `cuttlefish/error-400`, `-401`, `-403`, `-408`, `-409`, `-429`, `-500`, `-502`, `-503`, `-504` | Normalized synthetic HTTP errors. |
+| `cuttlefish/broken-stream` | Emits one chunk and ends without `[DONE]`. |
 
 ## Custom YAML
 
 ```yaml
 server:
-  default_model: mocktopus/demo
+  default_model: cuttlefish/demo
   strictness: lenient
 
 streaming:
@@ -34,12 +34,12 @@ streaming:
   inter_chunk_delay_ms: 0
 
 models:
-  mocktopus/demo:
+  cuttlefish/demo:
     strategy: fixed
     config:
       content: "A deterministic response."
 
-  mocktopus/refund:
+  cuttlefish/refund:
     strategy: scripted
     config:
       steps:
@@ -54,7 +54,7 @@ models:
           reply: "The order is processing."
       fallback: "No scripted response matched."
 
-  mocktopus/throttled:
+  cuttlefish/throttled:
     strategy: fixed
     config:
       content: unused
@@ -71,13 +71,13 @@ models:
 Load and validate it with:
 
 ```bash
-mocktopus validate-config ./mocktopus.yaml
-mocktopus serve --config ./mocktopus.yaml
+cuttlefish validate-config ./cuttlefish.yaml
+cuttlefish serve --config ./cuttlefish.yaml
 ```
 
 Available strategies are `eliza`, `eliza_german`, `eliza_french`, `echo`, `fixed`, `json`,
 `tool_call`, and `scripted`. Scenario configuration is data only: it cannot import Python, evaluate
 code, execute tools, or access the network.
 
-The optional `X-Mocktopus-Scenario` override is disabled by default. Set
-`MOCKTOPUS_SCENARIO_HEADER=true` only in a controlled test harness.
+The optional `X-Cuttlefish-Scenario` override is disabled by default. Set
+`CUTTLEFISH_SCENARIO_HEADER=true` only in a controlled test harness.

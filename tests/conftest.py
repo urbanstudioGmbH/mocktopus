@@ -3,8 +3,8 @@ from __future__ import annotations
 import httpx
 import pytest
 
-from mocktopus.app import create_app
-from mocktopus.config import Settings
+from cuttlefish.app import create_app
+from cuttlefish.config import Settings
 
 
 @pytest.fixture
@@ -27,6 +27,6 @@ async def client(app):
 @pytest.fixture
 def echo_request() -> dict[str, object]:
     return {
-        "model": "mocktopus/echo",
+        "model": "cuttlefish/echo",
         "messages": [{"role": "user", "content": "Hello, 🐙!"}],
     }

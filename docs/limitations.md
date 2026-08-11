@@ -3,7 +3,7 @@
 - Generated content is synthetic and does not represent the semantics, quality, safety, or factual
   behavior of a real model.
 - Token counts and output budgets are approximate.
-- Mocktopus supports a focused Chat Completions subset, one choice, and function tools only.
+- Cuttlefish supports a focused Chat Completions subset, one choice, and function tools only.
 - Non-text content parts are ignored in lenient mode and rejected in strict mode.
 - Tool argument generation implements a deliberately small, bounded JSON Schema subset.
 - A graceful early end without `[DONE]` exercises interrupted-stream parsing; exact TCP reset and

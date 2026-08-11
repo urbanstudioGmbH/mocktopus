@@ -3,9 +3,9 @@ from __future__ import annotations
 from collections.abc import Iterator, Mapping
 from typing import Any
 
-from mocktopus.config import Settings
-from mocktopus.domain import FaultProfile, ModelScenario, TimingProfile
-from mocktopus.strategies import strategy_for
+from cuttlefish.config import Settings
+from cuttlefish.domain import FaultProfile, ModelScenario, TimingProfile
+from cuttlefish.strategies import strategy_for
 
 
 def _http_fault(
@@ -22,109 +22,109 @@ def _http_fault(
 
 
 BUILTIN_SCENARIOS: tuple[ModelScenario, ...] = (
-    ModelScenario("mocktopus/eliza", "eliza"),
-    ModelScenario("mocktopus/eliza-german", "eliza_german"),
-    ModelScenario("mocktopus/eliza-french", "eliza_french"),
-    ModelScenario("mocktopus/echo", "echo"),
+    ModelScenario("cuttlefish/eliza", "eliza"),
+    ModelScenario("cuttlefish/eliza-german", "eliza_german"),
+    ModelScenario("cuttlefish/eliza-french", "eliza_french"),
+    ModelScenario("cuttlefish/echo", "echo"),
     ModelScenario(
-        "mocktopus/fixed", "fixed", {"content": "This is a deterministic Mocktopus response."}
+        "cuttlefish/fixed", "fixed", {"content": "This is a deterministic Cuttlefish response."}
     ),
-    ModelScenario("mocktopus/json", "json"),
-    ModelScenario("mocktopus/tool-call", "tool_call"),
+    ModelScenario("cuttlefish/json", "json"),
+    ModelScenario("cuttlefish/tool-call", "tool_call"),
     ModelScenario(
-        "mocktopus/eliza-slow",
+        "cuttlefish/eliza-slow",
         "eliza",
         timing=TimingProfile(first_token_delay_ms=500, inter_chunk_delay_ms=50),
     ),
     ModelScenario(
-        "mocktopus/eliza-slow-german",
+        "cuttlefish/eliza-slow-german",
         "eliza_german",
         timing=TimingProfile(first_token_delay_ms=500, inter_chunk_delay_ms=50),
     ),
     ModelScenario(
-        "mocktopus/eliza-slow-french",
+        "cuttlefish/eliza-slow-french",
         "eliza_french",
         timing=TimingProfile(first_token_delay_ms=500, inter_chunk_delay_ms=50),
     ),
     ModelScenario(
-        "mocktopus/error-400",
+        "cuttlefish/error-400",
         "fixed",
         fault=_http_fault(
-            400, "invalid_request_error", "synthetic_error", "Synthetic Mocktopus invalid request."
+            400, "invalid_request_error", "synthetic_error", "Synthetic Cuttlefish invalid request."
         ),
     ),
     ModelScenario(
-        "mocktopus/error-401",
+        "cuttlefish/error-401",
         "fixed",
         fault=_http_fault(
             401,
             "authentication_error",
             "invalid_api_key",
-            "Synthetic Mocktopus authentication failure.",
+            "Synthetic Cuttlefish authentication failure.",
         ),
     ),
     ModelScenario(
-        "mocktopus/error-403",
+        "cuttlefish/error-403",
         "fixed",
         fault=_http_fault(
-            403, "permission_error", "permission_denied", "Synthetic Mocktopus permission failure."
+            403, "permission_error", "permission_denied", "Synthetic Cuttlefish permission failure."
         ),
     ),
     ModelScenario(
-        "mocktopus/error-408",
+        "cuttlefish/error-408",
         "fixed",
         fault=_http_fault(
-            408, "request_timeout", "request_timeout", "Synthetic Mocktopus timeout."
+            408, "request_timeout", "request_timeout", "Synthetic Cuttlefish timeout."
         ),
     ),
     ModelScenario(
-        "mocktopus/error-409",
+        "cuttlefish/error-409",
         "fixed",
-        fault=_http_fault(409, "conflict_error", "conflict", "Synthetic Mocktopus conflict."),
+        fault=_http_fault(409, "conflict_error", "conflict", "Synthetic Cuttlefish conflict."),
     ),
     ModelScenario(
-        "mocktopus/error-429",
+        "cuttlefish/error-429",
         "fixed",
         fault=_http_fault(
             429,
             "rate_limit_error",
             "rate_limit_exceeded",
-            "Synthetic Mocktopus rate limit.",
+            "Synthetic Cuttlefish rate limit.",
             **{"Retry-After": "1"},
         ),
     ),
     ModelScenario(
-        "mocktopus/error-500",
+        "cuttlefish/error-500",
         "fixed",
         fault=_http_fault(
-            500, "server_error", "synthetic_server_error", "Synthetic Mocktopus server failure."
+            500, "server_error", "synthetic_server_error", "Synthetic Cuttlefish server failure."
         ),
     ),
     ModelScenario(
-        "mocktopus/error-502",
+        "cuttlefish/error-502",
         "fixed",
-        fault=_http_fault(502, "server_error", "bad_gateway", "Synthetic Mocktopus bad gateway."),
+        fault=_http_fault(502, "server_error", "bad_gateway", "Synthetic Cuttlefish bad gateway."),
     ),
     ModelScenario(
-        "mocktopus/error-503",
+        "cuttlefish/error-503",
         "fixed",
         fault=_http_fault(
             503,
             "server_error",
             "service_unavailable",
-            "Synthetic Mocktopus service unavailable.",
+            "Synthetic Cuttlefish service unavailable.",
             **{"Retry-After": "1"},
         ),
     ),
     ModelScenario(
-        "mocktopus/error-504",
+        "cuttlefish/error-504",
         "fixed",
         fault=_http_fault(
-            504, "server_error", "gateway_timeout", "Synthetic Mocktopus gateway timeout."
+            504, "server_error", "gateway_timeout", "Synthetic Cuttlefish gateway timeout."
         ),
     ),
     ModelScenario(
-        "mocktopus/broken-stream",
+        "cuttlefish/broken-stream",
         "fixed",
         {"content": "This stream ends early."},
         fault=FaultProfile(type="disconnect_after_chunks", after_chunks=1),

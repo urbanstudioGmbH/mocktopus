@@ -3,13 +3,13 @@ requires = ["hatchling>=1.25"]
 build-backend = "hatchling.build"
 
 [project]
-name = "mocktopus"
+name = "cuttlefish"
 version = "1.0.0"
 description = "A deterministic OpenAI-compatible mock LLM server"
 readme = "README.md"
 requires-python = ">=3.12"
 license = {file = "LICENSE"}
-authors = [{name = "Mocktopus contributors"}]
+authors = [{name = "Cuttlefish contributors"}]
 dependencies = [
   "fastapi>=0.115,<1",
   "pydantic>=2.9,<3",
@@ -32,10 +32,10 @@ dev = [
 ]
 
 [project.scripts]
-mocktopus = "mocktopus.cli:app"
+cuttlefish = "cuttlefish.cli:app"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/mocktopus"]
+packages = ["src/cuttlefish"]
 
 [tool.pytest.ini_options]
 addopts = "-ra --strict-markers"
@@ -50,7 +50,7 @@ markers = [
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-extend-exclude = ["mocktopus-implementation-plan.md"]
+extend-exclude = ["cuttlefish-implementation-plan.md"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM"]
@@ -58,4 +58,4 @@ select = ["E", "F", "I", "B", "UP", "SIM"]
 [tool.mypy]
 python_version = "3.12"
 strict = true
-packages = ["mocktopus"]
+packages = ["cuttlefish"]
